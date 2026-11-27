@@ -7,7 +7,8 @@ multi-hop QA benchmarks.
 |-------|----------|--------------|-------------|--------|
 | **Phase 1** | Pure Vector RAG | Qdrant | — | Functional |
 | **Phase 2** | Pure Graph RAG | — | Neo4j (native vector index) | Functional |
-| **Phase 3** | Ontology RAG | — | Neo4j + OWL ontology | Not implemented (stubs) |
+| **Phase 3a** | Ontology RAG — oracle KB graph (ceiling) | — | Neo4j + OWL ontology | Functional (MetaQA only) |
+| **Phase 3b** | Ontology RAG — schema-constrained extraction | — | Neo4j + OWL ontology | Functional (MetaQA only) |
 
 | Track | Eval set | Corpus |
 |-------|----------|--------|

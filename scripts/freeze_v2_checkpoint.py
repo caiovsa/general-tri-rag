@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Freeze a v2 model checkpoint from tagged results (no API)."""
 from __future__ import annotations
-import argparse, hashlib, importlib.metadata, json, shutil, subprocess
+import argparse, hashlib, json, shutil, subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 

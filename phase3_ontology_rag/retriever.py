@@ -23,7 +23,6 @@ import json
 import llama_index.core
 from neo4j import GraphDatabase
 
-from phase3_ontology_rag.schema import PERSON_EDGE_TYPES
 from shared.config import dataset_config, get_llamaindex_settings, phase3_database, settings
 
 _, embed_model = get_llamaindex_settings()

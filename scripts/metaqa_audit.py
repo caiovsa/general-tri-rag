@@ -19,7 +19,7 @@ import argparse
 import json
 import re
 import unicodedata
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 from scripts.metaqa_fetch_wiki import safe_name

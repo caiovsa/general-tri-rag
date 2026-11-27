@@ -10,7 +10,6 @@ Metrics computed:
   - Evidence Recall          — [Movie: title] tags found in retrieved contexts (MetaQA)
   - Semantic Similarity      — cosine similarity via OpenAI embeddings
   - LLM-as-Judge             — LLM grades if answer is correct (0-1)
-  - RAGAS Answer Correctness — semantic + factual overlap
   - RAGAS Faithfulness       — is the answer grounded in retrieved contexts?
   - RAGAS Context Recall     — did the contexts cover the ground truth?
 

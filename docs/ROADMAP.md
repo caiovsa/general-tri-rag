@@ -35,8 +35,8 @@
 - **Operational gates**: run fingerprints (resume refuses a changed config), strict error
   accounting, explicit `--reset`, bounded Phase 2 concurrency, isolated PDF collection, offline
   `make test` suite, and a trackable `DATASET=local` for arbitrary TXT/PDF corpora.
-- **Closed-book control**: `shared/closed_book.py` + `make answers-cb/bench-cb` (plumbing in
-  place; a full 212-question control run is still pending).
+- **Closed-book control**: `shared/closed_book.py` + `make answers-cb/bench-cb` (full
+  212-question runs completed in v2 for both generators; 0.000 on all metrics — a clean floor).
 
 ## Next
 
@@ -51,6 +51,7 @@
       vs Phase 2: evidence +.052 (CI excludes 0), answer metrics tied; 3a remains the ceiling.
 - [x] **Paired statistics on every comparison** — `scripts/compare_runs.py` (exact McNemar +
       bootstrap CI); full 212 used for the P1/P2/3b/3a claims.
-- [ ] **Phase 1b — hybrid (dense + BM25) baseline** — second Phase 1 retrieval baseline.
+- [x] **Phase 1b — hybrid (dense + BM25) baseline** — retrieval-only screen plus full v2
+      answer runs for both generators (`docs/RESULTS_PHASE1B.md`); P2−P1b answer-level tie.
 - [ ] **HotpotQA controlled v2 (optional)** — retired from headline comparisons; if it returns,
       use 256/20 chunks, one prompt, same top_k/context budget, fixed judge, 500+ sampled questions.
