@@ -34,36 +34,37 @@ def generate_completion(
     system_message: str = "You are a helpful assistant.",
     temperature: float | None = None,  # None -> settings.GENERATION_TEMPERATURE
     reasoning_effort: str | None = None,  # None -> settings.GENERATION_REASONING_EFFORT
+    model: str | None = None,  # None -> settings.GENERATION_MODEL
+    inherit_generation_settings: bool = True,
     max_retries: int = 3,
     #max_tokens: int = 1024,
 ) -> str:
     if not prompt or not prompt.strip():
         raise ValueError("Prompt must not be empty.")
-    if temperature is None:
-        temperature = settings.GENERATION_TEMPERATURE
-
+    active_model = model or settings.GENERATION_MODEL
     messages = [
         {"role": "system", "content": system_message},
         {"role": "user", "content": prompt}
     ]
-    # Luna models accept only the provider default; omit the parameter entirely
-    # instead of sending a value that would 400.
-    temperature_kwargs = {} if temperature is None else {"temperature": temperature}
-    reasoning_effort = reasoning_effort or settings.GENERATION_REASONING_EFFORT
+    # Answer generation inherits the generation settings. Retrieval helpers
+    # (e.g. Phase 2 query-entity extraction) explicitly set inherit=False so
+    # changing the answer model cannot change retrieval.
+    if inherit_generation_settings:
+        if temperature is None:
+            temperature = settings.GENERATION_TEMPERATURE
+        temperature_kwargs = {} if temperature is None else {"temperature": temperature}
+        reasoning_effort = reasoning_effort or settings.GENERATION_REASONING_EFFORT
+    else:
+        temperature_kwargs = {}
+        reasoning_effort = None
     reasoning_kwargs = {}
     if reasoning_effort:
-        if settings.GENERATION_MODEL.startswith("openrouter/"):
-            # OpenRouter's unified reasoning field; ``exclude`` only hides the
-            # trace, while ``effort: none`` actually disables reasoning.
+        if active_model.startswith("openrouter/"):
             reasoning_kwargs = {"extra_body": openrouter_extra_body(reasoning_effort)}
         else:
-            # LiteLLM's OpenAI mapping rejects reasoning_effort before sending,
-            # even though the OpenAI-compatible endpoint accepts it. Pass it via
-            # extra_body so the provider receives the actual request field.
             reasoning_kwargs = {"extra_body": {"reasoning_effort": reasoning_effort}}
-    elif settings.GENERATION_MODEL.startswith("openrouter/"):
-        # Provider pinning can apply even when reasoning is left at its default.
-        extra_body = openrouter_extra_body(reasoning_effort)
+    elif active_model.startswith("openrouter/"):
+        extra_body = openrouter_extra_body("")  # no inherited answer reasoning
         if extra_body:
             reasoning_kwargs = {"extra_body": extra_body}
 
@@ -71,12 +72,12 @@ def generate_completion(
     for attempt in range(max_retries + 1):
         try:
             response = completion(
-                model=settings.GENERATION_MODEL,
+                model=active_model,
                 messages=messages,
                 **temperature_kwargs,
                 **reasoning_kwargs,
                 #max_tokens=max_tokens,
-                **llm_route(settings.GENERATION_MODEL),
+                **llm_route(active_model),
             )
             content = response.choices[0].message.content
             if content is None:
@@ -84,7 +85,7 @@ def generate_completion(
             return content
 
         except AuthenticationError as e:
-            raise RuntimeError(f"Invalid API key for model: {settings.GENERATION_MODEL}") from e
+            raise RuntimeError(f"Invalid API key for model: {active_model}") from e
         except (RateLimitError, APIError) as e:
             last_exc = e
             if attempt >= max_retries:

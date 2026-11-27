@@ -53,3 +53,6 @@ results/
 # Large detailed checkpoints (MetaQA document context text; keep local)
 checkpoints/*/archive/
 checkpoints/**/archive/
+
+# Store exports for sharing (large binaries, never commit)
+/export/

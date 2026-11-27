@@ -44,6 +44,9 @@ OPENROUTER_PROVIDER_ONLY=primeintellect/bf16
 OPENROUTER_ALLOW_FALLBACKS=false
 ```
 
+Phase 2 query-entity extraction is separately pinned with `ENTITY_EXTRACTION_MODEL`
+(default: `gpt-6-luna`); changing the answer model never changes retrieval anchors.
+
 The existing Luna path is unchanged: `GENERATION_MODEL=gpt-6-luna` continues to use the
 OpenAI/Maritaca route. Judge (`JUDGE_MODEL`), extraction (`EXTRACTION_MODEL`) and RAGAS
 (`RAGAS_MODEL`) are separate knobs; changing `GENERATION_MODEL` does not change the judge.

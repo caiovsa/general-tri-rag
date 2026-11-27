@@ -50,3 +50,26 @@ class LLMRouteTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GenerateCompletionRoutingTests(unittest.TestCase):
+    def test_entity_extraction_does_not_inherit_answer_settings(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from shared.llm import generate_completion
+
+        fake = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="A, B"))])
+        with patch("shared.llm.completion", return_value=fake) as mocked, \
+             patch.object(settings, "GENERATION_MODEL", "openrouter/qwen/qwen3.5-9b"), \
+             patch.object(settings, "GENERATION_REASONING_EFFORT", "none"), \
+             patch.object(settings, "GENERATION_TEMPERATURE", 0.0):
+            answer = generate_completion(
+                "extract entities",
+                model="gpt-6-luna",
+                inherit_generation_settings=False,
+            )
+        self.assertEqual(answer, "A, B")
+        kwargs = mocked.call_args.kwargs
+        self.assertEqual(kwargs["model"], "gpt-6-luna")
+        self.assertNotIn("temperature", kwargs)
+        self.assertNotIn("extra_body", kwargs)

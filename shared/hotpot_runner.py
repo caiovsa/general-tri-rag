@@ -122,6 +122,7 @@ def run_fingerprint(dataset, phase: int, closed_book: bool = False) -> dict:
         "judge_model": settings.JUDGE_MODEL,
         "judge_reasoning_effort": settings.JUDGE_REASONING_EFFORT,
         "extraction_model": settings.EXTRACTION_MODEL,
+        "entity_extraction_model": settings.ENTITY_EXTRACTION_MODEL,
         "embedding_model": settings.EMBEDDING_MODEL,
         "temperature": settings.GENERATION_TEMPERATURE if settings.GENERATION_TEMPERATURE is not None else "default",
         "extraction_temperature": settings.EXTRACTION_TEMPERATURE if settings.EXTRACTION_TEMPERATURE is not None else "default",
@@ -407,6 +408,7 @@ def run_phase(pipeline_func, phase: int, phase_name: str, closed_book: bool = Fa
             "judge_model": settings.JUDGE_MODEL,
             "judge_reasoning_effort": settings.JUDGE_REASONING_EFFORT,
             "extraction_model": settings.EXTRACTION_MODEL,
+            "entity_extraction_model": settings.ENTITY_EXTRACTION_MODEL,
             "temperature": settings.GENERATION_TEMPERATURE if settings.GENERATION_TEMPERATURE is not None else "default",
             "prompt_template_hash": metaqa_prompt_template_hash(),
         })

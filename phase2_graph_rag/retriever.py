@@ -22,9 +22,27 @@ def _entity_cache_path() -> Path:
     return dataset_config(phase=2).results_file.parent / "entity_cache.json"
 
 
+def _entity_cache_meta_path(path: Path) -> Path:
+    return path.with_name("entity_cache_meta.json")
+
+
 def _load_entity_cache(path: Path) -> None:
-    """Merge a persisted question -> entities map into the in-memory cache (once)."""
+    """Merge a persisted cache only when it was built by the configured entity model."""
     if path in _ENTITY_CACHE_FILES:
+        return
+    # A cache without metadata is legacy/unversioned and is ignored: it may have
+    # been built by the answer model before the extraction role was separated.
+    meta_path = _entity_cache_meta_path(path)
+    meta = {}
+    if meta_path.exists():
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            meta = {}
+    if meta.get("model") != settings.ENTITY_EXTRACTION_MODEL or meta.get("version") != 1:
+        if path.exists():
+            print(f"-> Entity cache ignored (model metadata mismatch): {path}")
+        _ENTITY_CACHE_FILES.add(path)
         return
     if path.exists():
         try:
@@ -42,6 +60,11 @@ def _load_entity_cache(path: Path) -> None:
 def _write_entity_cache(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(_ENTITY_CACHE, indent=2, ensure_ascii=False), encoding="utf-8")
+    _entity_cache_meta_path(path).write_text(json.dumps({
+        "version": 1,
+        "model": settings.ENTITY_EXTRACTION_MODEL,
+        "prompt_version": 1,
+    }, indent=2), encoding="utf-8")
 
 
 class _RawStore:
@@ -76,9 +99,10 @@ def extract_entities_from_query(user_query: str) -> list[str]:
     the right seed chunks are retrieved even when vector search misses them.
     Results are cached per query string to avoid duplicate LLM calls.
 
-    MetaQA protocol: the configured generation model at the pinned temperature,
-    and the cache is persisted to results/<dataset>/phase2/entity_cache.json
-    (keyed by question text). HotpotQA keeps the in-memory cache only.
+    Retrieval uses ENTITY_EXTRACTION_MODEL, independent of the answer model.
+    The cache is persisted to results/<dataset>/phase2/entity_cache.json with
+    model metadata; a cache from another/unknown model is ignored. HotpotQA keeps
+    the in-memory cache only.
     """
     if not user_query or not user_query.strip():
         return []
@@ -101,6 +125,8 @@ Entities:"""
     raw = generate_completion(
         prompt,
         system_message="You extract named entities from questions.",
+        model=settings.ENTITY_EXTRACTION_MODEL,
+        inherit_generation_settings=False,
     ).strip()
     entities = [e.strip() for e in raw.split(",") if e.strip()]
     print(f"-> Extracted entities: {entities}")

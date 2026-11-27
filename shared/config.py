@@ -43,6 +43,12 @@ class Settings:
     JUDGE_MODEL: str = os.getenv("JUDGE_MODEL", "gpt-5.6-luna")
     JUDGE_REASONING_EFFORT: str | None = os.getenv("JUDGE_REASONING_EFFORT") or None
     EXTRACTION_MODEL: str = os.getenv("EXTRACTION_MODEL", "gpt-6-luna")
+    # Phase 2 query-entity anchoring is retrieval, not answer generation.
+    # It must remain fixed when the answer model changes.
+    ENTITY_EXTRACTION_MODEL: str = (
+        os.getenv("ENTITY_EXTRACTION_MODEL")
+        or os.getenv("EXTRACTION_MODEL", "gpt-6-luna")
+    )
     # gpt-5 / gpt-6 families accept only the provider default (1); when unset we
     # send no temperature parameter at all and record "default".
     GENERATION_TEMPERATURE: float | None = _optional_float("GENERATION_TEMPERATURE")

@@ -778,6 +778,7 @@ def run_benchmark(phase_name, data_file, output_file, report_file, runner_comman
         "ragas_version": next((importlib.metadata.version("ragas") for _ in [0]
                                if importlib.util.find_spec("ragas")), None),
         "extraction_model": fingerprint.get("extraction_model", settings.EXTRACTION_MODEL),
+        "entity_extraction_model": fingerprint.get("entity_extraction_model", settings.ENTITY_EXTRACTION_MODEL),
         "temperature": temperature,
         "prompt_style": getattr(dataset, "prompt_style", "phase"),
     }
